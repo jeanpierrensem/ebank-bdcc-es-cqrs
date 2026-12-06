@@ -32,6 +32,12 @@
     </properties>
     <dependencies>
 
+       <dependency>
+            <groupId>org.axonframework</groupId>
+            <artifactId>axon-spring-boot-starter</artifactId>
+            <version>4.12.2</version>  <!-- reprends la version exacte de tes notes-->
+        </dependency>
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-h2console</artifactId>
