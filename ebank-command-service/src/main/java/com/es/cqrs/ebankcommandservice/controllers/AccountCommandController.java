@@ -33,4 +33,6 @@ public class AccountCommandController {
     public String exceptionHandler(Exception exception){
         return exception.getMessage();
     }
+
+
 }
