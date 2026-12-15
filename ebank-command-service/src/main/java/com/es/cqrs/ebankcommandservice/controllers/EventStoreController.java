@@ -15,7 +15,7 @@ public class EventStoreController {
 
     @GetMapping("/eventstore/{accountId}")
     public Stream eventStoreStream(@PathVariable("accountId") String id){
-        //consuter tous les évènements concernant cet aggregat
+        //consulter tous les évènements concernant cet aggregat
         return this.eventStore.readEvents(id).asStream();
     }
 }

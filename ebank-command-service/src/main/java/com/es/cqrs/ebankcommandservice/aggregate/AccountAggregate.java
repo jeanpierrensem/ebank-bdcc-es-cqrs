@@ -1,7 +1,10 @@
 package com.es.cqrs.ebankcommandservice.aggregate;
 
 import com.es.cqrs.ebankcommandservice.commands.CreateAccountCommand;
+import com.es.cqrs.ebankcommandservice.commands.CreditAccountCommand;
+import com.es.cqrs.ebankcommandservice.events.AccountActivatedEvent;
 import com.es.cqrs.ebankcommandservice.events.AccountCreatedEvent;
+import com.es.cqrs.ebankcommandservice.events.AccountCreditedEvent;
 import com.es.cqrs.ebankcommandservice.events.AccountStatus;
 import org.axonframework.commandhandling.CommandHandler;
 import org.axonframework.eventsourcing.EventSourcingHandler;
@@ -38,6 +41,13 @@ public class AccountAggregate {
                 command.getInitialBalance(),
                 command.getCurrency(),
                 AccountStatus.CREATED));
+
+        //emit an event toward event store
+        AggregateLifecycle.apply(new AccountActivatedEvent(
+                command.getId(),
+                AccountStatus.ACTIVATED));
+
+
     }
 
 
@@ -48,6 +58,38 @@ public class AccountAggregate {
         this.balance = event.getInitialBalance();
         this.currency = event.getCurrency();
         this.status = event.getStatus();
+    }
+    @EventSourcingHandler
+    public void on(AccountActivatedEvent event){
+        this.accountId = event.getAccountId();
+        this.status = event.getStatus();
+    }
+
+
+
+    //credit account
+    @CommandHandler
+    public void handle(CreditAccountCommand command) {
+        //adding business logic here
+        if(!status.equals(AccountStatus.ACTIVATED)) {
+            throw new IllegalArgumentException("credit account is not activated");
+        }
+        if(command.getAmount() < 0) {
+            throw new IllegalArgumentException("initial balance cannot be negative");
+        }
+
+        //Emit an event toward event store
+        AggregateLifecycle.apply(new AccountCreditedEvent(
+                command.getId(),
+                command.getAmount(),
+                command.getCurrency()));
+    }
+    // fonction d'évolution : mute l'état de l'application
+    @EventSourcingHandler
+    public void on(AccountCreditedEvent event){
+        this.accountId = event.getAccountId();
+        this.balance += event.getAmount();
+        this.currency = event.getCurrency();
     }
 
 
