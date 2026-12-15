@@ -3,10 +3,11 @@ package com.es.cqrs.ebankcommandservice.controllers;
 import com.es.cqrs.ebankcommandservice.commands.CreateAccountCommand;
 import com.es.cqrs.ebankcommandservice.commands.CreditAccountCommand;
 import com.es.cqrs.ebankcommandservice.commands.DebitAccountCommand;
+import com.es.cqrs.ebankcommandservice.commands.UpdateStatusAccountCommand;
 import com.es.cqrs.ebankcommandservice.dto.CreateAccountRequestDTO;
 import com.es.cqrs.ebankcommandservice.dto.CreditAccountRequestDTO;
 import com.es.cqrs.ebankcommandservice.dto.DebitAccountRequestDTO;
-import com.es.cqrs.ebankcommandservice.events.AccountActivatedEvent;
+import com.es.cqrs.ebankcommandservice.dto.UpdateStatusAccountRequestDTO;
 import org.axonframework.commandhandling.gateway.CommandGateway;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -18,7 +19,6 @@ import java.util.concurrent.CompletableFuture;
 @RequestMapping("/commandes/accounts")
 public class AccountCommandController {
     private final CommandGateway commandGateway;
-
     public AccountCommandController(CommandGateway commandGateway) {
         this.commandGateway = commandGateway;
     }
@@ -53,15 +53,21 @@ public class AccountCommandController {
                 debitAccountRequestDTO.getAmount(),
                 debitAccountRequestDTO.getCurrency()
         ));
-
     }
 
+    @PutMapping("/updatestatus")
+    public CompletableFuture<String> suspendAccount(@RequestBody UpdateStatusAccountRequestDTO updateStatusAccountRequestDTO){
+        // dispatch de la commande sur le command bus
+        return commandGateway.send(new UpdateStatusAccountCommand(
+                updateStatusAccountRequestDTO.getAccountId(),
+                updateStatusAccountRequestDTO.getStatus()
+        ));
+    }
 
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR) // 500
     public String exceptionHandler(Exception exception){
         return exception.getMessage();
     }
-
 
 }

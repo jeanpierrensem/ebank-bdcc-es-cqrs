@@ -3,6 +3,7 @@ package com.es.cqrs.ebankcommandservice.aggregate;
 import com.es.cqrs.ebankcommandservice.commands.CreateAccountCommand;
 import com.es.cqrs.ebankcommandservice.commands.CreditAccountCommand;
 import com.es.cqrs.ebankcommandservice.commands.DebitAccountCommand;
+import com.es.cqrs.ebankcommandservice.commands.UpdateStatusAccountCommand;
 import com.es.cqrs.ebankcommandservice.events.*;
 import org.axonframework.commandhandling.CommandHandler;
 import org.axonframework.eventsourcing.EventSourcingHandler;
@@ -97,7 +98,7 @@ public class AccountAggregate {
     public void handle(DebitAccountCommand command) {
         //adding business logic here
         if(!status.equals(AccountStatus.ACTIVATED)) {
-            throw new IllegalArgumentException("credit account is not activated");
+            throw new IllegalArgumentException(" Account" + command.getId() + " is not activated");
         }
         if(command.getAmount() < 0) {
             throw new IllegalArgumentException("initial balance cannot be negative");
@@ -118,6 +119,28 @@ public class AccountAggregate {
         this.accountId = event.getAccountId();
         this.balance -= event.getAmount();
         this.currency = event.getCurrency();
+    }
+
+
+    //debit account
+    @CommandHandler
+    public void handle(UpdateStatusAccountCommand command) {
+        //adding business logic here
+        if(status.equals(command.getStatus())) {
+            throw new IllegalArgumentException("Account " + command.getId() + " already " + command.getStatus());
+        }
+
+
+        //Emit an event toward event store
+        AggregateLifecycle.apply(new AccountStatusUpdatedEvent(
+                command.getId(),
+                command.getStatus()));
+    }
+    // fonction d'évolution : mute l'état de l'application
+    @EventSourcingHandler
+    public void on(AccountStatusUpdatedEvent event){
+        this.accountId = event.getAccountId();
+        this.status = event.getStatus();
     }
 
 
