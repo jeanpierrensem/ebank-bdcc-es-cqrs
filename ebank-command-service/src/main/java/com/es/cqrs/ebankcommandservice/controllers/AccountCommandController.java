@@ -2,8 +2,10 @@ package com.es.cqrs.ebankcommandservice.controllers;
 
 import com.es.cqrs.ebankcommandservice.commands.CreateAccountCommand;
 import com.es.cqrs.ebankcommandservice.commands.CreditAccountCommand;
+import com.es.cqrs.ebankcommandservice.commands.DebitAccountCommand;
 import com.es.cqrs.ebankcommandservice.dto.CreateAccountRequestDTO;
 import com.es.cqrs.ebankcommandservice.dto.CreditAccountRequestDTO;
+import com.es.cqrs.ebankcommandservice.dto.DebitAccountRequestDTO;
 import com.es.cqrs.ebankcommandservice.events.AccountActivatedEvent;
 import org.axonframework.commandhandling.gateway.CommandGateway;
 import org.springframework.http.HttpStatus;
@@ -42,6 +44,18 @@ public class AccountCommandController {
         ));
 
     }
+
+    @PostMapping("/debit")
+    public CompletableFuture<String> debitAccount(@RequestBody DebitAccountRequestDTO debitAccountRequestDTO){
+        // dispatch de la commande sur le command bus
+        return commandGateway.send(new DebitAccountCommand(
+                debitAccountRequestDTO.getAccountId(),
+                debitAccountRequestDTO.getAmount(),
+                debitAccountRequestDTO.getCurrency()
+        ));
+
+    }
+
 
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR) // 500

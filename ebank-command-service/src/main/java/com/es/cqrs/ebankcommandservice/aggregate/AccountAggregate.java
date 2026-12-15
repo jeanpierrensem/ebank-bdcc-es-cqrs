@@ -2,10 +2,8 @@ package com.es.cqrs.ebankcommandservice.aggregate;
 
 import com.es.cqrs.ebankcommandservice.commands.CreateAccountCommand;
 import com.es.cqrs.ebankcommandservice.commands.CreditAccountCommand;
-import com.es.cqrs.ebankcommandservice.events.AccountActivatedEvent;
-import com.es.cqrs.ebankcommandservice.events.AccountCreatedEvent;
-import com.es.cqrs.ebankcommandservice.events.AccountCreditedEvent;
-import com.es.cqrs.ebankcommandservice.events.AccountStatus;
+import com.es.cqrs.ebankcommandservice.commands.DebitAccountCommand;
+import com.es.cqrs.ebankcommandservice.events.*;
 import org.axonframework.commandhandling.CommandHandler;
 import org.axonframework.eventsourcing.EventSourcingHandler;
 import org.axonframework.modelling.command.AggregateIdentifier;
@@ -89,6 +87,36 @@ public class AccountAggregate {
     public void on(AccountCreditedEvent event){
         this.accountId = event.getAccountId();
         this.balance += event.getAmount();
+        this.currency = event.getCurrency();
+    }
+
+
+
+    //debit account
+    @CommandHandler
+    public void handle(DebitAccountCommand command) {
+        //adding business logic here
+        if(!status.equals(AccountStatus.ACTIVATED)) {
+            throw new IllegalArgumentException("credit account is not activated");
+        }
+        if(command.getAmount() < 0) {
+            throw new IllegalArgumentException("initial balance cannot be negative");
+        }
+        if (command.getAmount() > balance) {
+            throw new IllegalArgumentException("initial balance cannot be greater than balance");
+        }
+
+        //Emit an event toward event store
+        AggregateLifecycle.apply(new AccountDebitedEvent(
+                command.getId(),
+                command.getAmount(),
+                command.getCurrency()));
+    }
+    // fonction d'évolution : mute l'état de l'application
+    @EventSourcingHandler
+    public void on(AccountDebitedEvent event){
+        this.accountId = event.getAccountId();
+        this.balance -= event.getAmount();
         this.currency = event.getCurrency();
     }
 
