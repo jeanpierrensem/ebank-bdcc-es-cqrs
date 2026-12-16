@@ -5,6 +5,7 @@ import com.es.cqrs.ebankcommandservice.commands.CreditAccountCommand;
 import com.es.cqrs.ebankcommandservice.commands.DebitAccountCommand;
 import com.es.cqrs.ebankcommandservice.commands.UpdateStatusAccountCommand;
 import com.es.cqrs.ebankcommandservice.events.*;
+import lombok.extern.slf4j.Slf4j;
 import org.axonframework.commandhandling.CommandHandler;
 import org.axonframework.eventsourcing.EventSourcingHandler;
 import org.axonframework.modelling.command.AggregateIdentifier;
@@ -17,6 +18,7 @@ import org.axonframework.spring.stereotype.Aggregate;
  */
 
 @Aggregate
+@Slf4j
 public class AccountAggregate {
 
     @AggregateIdentifier
@@ -30,6 +32,7 @@ public class AccountAggregate {
 
     @CommandHandler
     public AccountAggregate(CreateAccountCommand command) {
+        log.info("========================== Command side : CreateAccountCommand received ================================");
         //adding business logic here
         if(command.getInitialBalance() < 0) {
             throw new IllegalArgumentException("initial balance cannot be negative");
@@ -53,6 +56,7 @@ public class AccountAggregate {
     // fonction d'évolution : mute l'état de l'application
     @EventSourcingHandler
     public void on(AccountCreatedEvent event){
+        log.info("========================== Command side : AccountCreatedEvent received ================================");
         this.accountId = event.getAccountId();
         this.balance = event.getInitialBalance();
         this.currency = event.getCurrency();
@@ -60,6 +64,7 @@ public class AccountAggregate {
     }
     @EventSourcingHandler
     public void on(AccountActivatedEvent event){
+        log.info("========================== Command side : AccountActivatedEvent received ================================");
         this.accountId = event.getAccountId();
         this.status = event.getStatus();
     }
@@ -69,6 +74,7 @@ public class AccountAggregate {
     //credit account
     @CommandHandler
     public void handle(CreditAccountCommand command) {
+        log.info("========================== Command side : CreditAccountCommand received ================================");
         //adding business logic here
         if(!status.equals(AccountStatus.ACTIVATED)) {
             throw new IllegalArgumentException("credit account is not activated");
@@ -86,6 +92,7 @@ public class AccountAggregate {
     // fonction d'évolution : mute l'état de l'application
     @EventSourcingHandler
     public void on(AccountCreditedEvent event){
+        log.info("========================== Command side : AccountCreditedEvent received ================================");
         this.accountId = event.getAccountId();
         this.balance += event.getAmount();
         this.currency = event.getCurrency();
@@ -96,6 +103,7 @@ public class AccountAggregate {
     //debit account
     @CommandHandler
     public void handle(DebitAccountCommand command) {
+        log.info("========================== Command side : DebitAccountCommand received ================================");
         //adding business logic here
         if(!status.equals(AccountStatus.ACTIVATED)) {
             throw new IllegalArgumentException(" Account" + command.getId() + " is not activated");
@@ -116,6 +124,7 @@ public class AccountAggregate {
     // fonction d'évolution : mute l'état de l'application
     @EventSourcingHandler
     public void on(AccountDebitedEvent event){
+        log.info("========================== Command side : AccountDebitedEvent received ================================");
         this.accountId = event.getAccountId();
         this.balance -= event.getAmount();
         this.currency = event.getCurrency();
@@ -125,6 +134,7 @@ public class AccountAggregate {
     //debit account
     @CommandHandler
     public void handle(UpdateStatusAccountCommand command) {
+        log.info("========================== Command side : UpdateStatusAccountCommand received ================================");
         //adding business logic here
         if(status.equals(command.getStatus())) {
             throw new IllegalArgumentException("Account " + command.getId() + " already " + command.getStatus());
@@ -139,6 +149,7 @@ public class AccountAggregate {
     // fonction d'évolution : mute l'état de l'application
     @EventSourcingHandler
     public void on(AccountStatusUpdatedEvent event){
+        log.info("========================== Command side : AccountStatusUpdatedEvent received ================================");
         this.accountId = event.getAccountId();
         this.status = event.getStatus();
     }
