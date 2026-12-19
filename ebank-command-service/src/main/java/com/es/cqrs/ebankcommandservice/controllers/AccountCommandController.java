@@ -9,6 +9,7 @@ import com.es.cqrs.ebankcommandservice.dto.CreditAccountRequestDTO;
 import com.es.cqrs.ebankcommandservice.dto.DebitAccountRequestDTO;
 import com.es.cqrs.ebankcommandservice.dto.UpdateStatusAccountRequestDTO;
 import org.axonframework.commandhandling.gateway.CommandGateway;
+import org.axonframework.queryhandling.QueryUpdateEmitter;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,6 +22,7 @@ public class AccountCommandController {
     private final CommandGateway commandGateway;
     public AccountCommandController(CommandGateway commandGateway) {
         this.commandGateway = commandGateway;
+
     }
 
     @PostMapping("/create")

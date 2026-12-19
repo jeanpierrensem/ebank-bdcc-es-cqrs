@@ -9,6 +9,7 @@ import com.es.cqrs.ebankcommandservice.query.repository.AccountRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.axonframework.eventhandling.EventHandler;
 import org.axonframework.eventhandling.EventMessage;
+import org.axonframework.queryhandling.QueryUpdateEmitter;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -19,10 +20,12 @@ import java.util.Optional;
 public class AccountEventHandler {
     private final AccountRepository accountRepository;
     private final OperationRepository  operationRepository;
+    private final QueryUpdateEmitter queryUpdateEmitter;
 
-    public AccountEventHandler(AccountRepository accountRepository, OperationRepository operationRepository) {
+    public AccountEventHandler(AccountRepository accountRepository, OperationRepository operationRepository, QueryUpdateEmitter queryUpdateEmitter) {
         this.accountRepository = accountRepository;
         this.operationRepository = operationRepository;
+        this.queryUpdateEmitter = queryUpdateEmitter;
     }
 
     @EventHandler
@@ -80,6 +83,9 @@ public class AccountEventHandler {
         operationRepository.save(operation);
         byAccountId.setBalance(byAccountId.getBalance() - event.getAmount());
         accountRepository.save(byAccountId);
+        queryUpdateEmitter.emit(e->true, operation);
+
+
     }
 
     @EventHandler
@@ -97,6 +103,8 @@ public class AccountEventHandler {
         operationRepository.save(operation);
         byAccountId.setBalance(byAccountId.getBalance() + event.getAmount());
         accountRepository.save(byAccountId);
+        queryUpdateEmitter.emit(e->true, operation);
+
 
 
     }
