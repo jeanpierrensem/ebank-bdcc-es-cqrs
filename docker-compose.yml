@@ -1,4 +1,13 @@
 services:
+  axonserver:
+    image: 'axoniq/axonserver:latest'
+    environment:
+      - 'AXONIQ_AXONSERVER_NAME=axonserver'
+      - 'AXONIQ_AXONSERVER_HOSTNAME=axonserver'
+      - 'AXONIQ_PLATFORM_AUTHENTICATION=2adb821c-0:0528272a0ac542ed9e98e021cb4703f9'
+    ports:
+      - '8024:8024'
+      - '8124:8124'
   postgres:
     image: 'postgres:latest'
     environment:
